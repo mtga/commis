@@ -1,0 +1,38 @@
+# Скопируйте в harness.toml и заполните. harness.toml и .harness/ — в .gitignore.
+# Агент НЕ должен редактировать этот файл: здесь границы того, что ему разрешено.
+
+[stand]
+base_url = "https://orders.test.corp/api"   # префикс для всех вызовов
+spec_path = "/v3/api-docs"                   # относительно base_url или полный URL
+spec_auth = true                             # нужен ли токен для скачивания спеки
+timeout_s = 30
+verify_tls = true
+# ca_file = "/etc/ssl/corp-ca.pem"           # корпоративный CA, если нужен
+# [stand.headers]                            # заголовки во все запросы
+# X-Source-System = "integration-harness"
+
+[auth]
+# Команда, которая печатает в stdout ответ сервера авторизации. Секреты — из переменных окружения,
+# не пишите их сюда. Если token_cmd пуст — запросы идут без авторизации.
+token_cmd = """curl -s -X POST https://auth.test.corp/oauth/token \
+  -d grant_type=client_credentials -d client_id=$CLIENT_ID -d client_secret=$CLIENT_SECRET"""
+token_field = "access_token"   # поле JSON с токеном (через точку: data.token); "" — stdout и есть токен
+ttl_s = 300                    # сколько кэшировать; если в ответе есть expires_in — берётся меньшее
+header = "Authorization"
+scheme = "Bearer"
+
+[safety]
+allowed_methods = ["GET", "HEAD", "OPTIONS"]   # без подтверждения
+# Изменяющие вызовы, которые человек разрешил: operationId или "METHOD /path/{template}"
+allow = []
+# allow = ["createOrder", "POST /orders/search"]
+forbidden_host_regex = "prod|prd"             # защита от случайного вызова прода
+max_preview_bytes = 2000                       # сколько ответа видит модель (полный — в файле)
+
+[code]
+# Локальный клон кода внешнего сервиса (рекомендуется: rg экономнее чтения файлов через MCP).
+# Пути в ссылках [code:путь:строка] — относительно этой папки.
+repo_dir = "repos/orders-service"
+
+[work]
+dir = "work"

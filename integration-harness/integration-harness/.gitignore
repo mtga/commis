@@ -1,0 +1,5 @@
+harness.toml
+.harness/
+work/
+repos/
+__pycache__/
